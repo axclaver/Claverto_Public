@@ -50,7 +50,7 @@ Outlook and Apple Mail, plus three-deep forward chains and self-forwards.
 ```bash
 npm install
 npm test 
-
+```
 ## Security
 
 No credentials are in this repository or its history. .env.example lists the
