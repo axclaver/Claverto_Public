@@ -1,99 +1,52 @@
-# better-sqlite3 [![Build Status](https://github.com/JoshuaWise/better-sqlite3/actions/workflows/build.yml/badge.svg)](https://github.com/JoshuaWise/better-sqlite3/actions/workflows/build.yml?query=branch%3Amaster)
+# Claverto — lead scoring for small-business inboxes
 
-The fastest and simplest library for SQLite in Node.js.
+Claverto reads a small firm's incoming email, separates real client inquiries
+from newsletters, vendor spam and automated noise, scores what is left and
+surfaces the messages worth answering.
 
-- Full transaction support
-- High performance, efficiency, and safety
-- Easy-to-use synchronous API *(better concurrency than an asynchronous API... yes, you read that correctly)*
-- Support for user-defined functions, aggregates, virtual tables, and extensions
-- 64-bit integers *(invisible until you need them)*
-- Worker thread support *(for large/slow queries)*
+The problem: at a 5-30 person law practice, contractor or agency, a real
+inquiry lands in a shared inbox on a Saturday night, gets buried under
+marketing mail, and the client hires the next firm on Google.
 
-## Help this project stay strong! &#128170;
+**This repository is a public subset.** It contains the parsing and filtering
+layer with its full test suite. The IMAP ingestion, LLM scoring and delivery
+modules are kept private.
 
-`better-sqlite3` is used by thousands of developers and engineers on a daily basis. Long nights and weekends were spent keeping this project strong and dependable, with no ask for compensation or funding, until now. If your company uses `better-sqlite3`, ask your manager to consider supporting the project:
+## Pipeline
 
-- [Become a GitHub sponsor](https://github.com/sponsors/JoshuaWise)
-- [Become a backer on Patreon](https://www.patreon.com/joshuawise)
-- [Make a one-time donation on PayPal](https://www.paypal.me/joshuathomaswise)
+1. **IMAP ingestion** — polls the mailbox clients auto-forward to *(private)*
+2. **Unwrapping and dedup** (`unwrap.js`) — recovers the original sender and body
+   from forwarded mail, detects self-forwards, drops duplicates
+3. **Rule prefilter** (`prefilter.js`) — sender rules, stoplist, phone and intent
+   regex; obvious junk never reaches the model
+4. **LLM scoring** — structured output, one call per surviving message *(private)*
+5. **Output** — scored leads delivered back to the client *(private)*
 
-## How other libraries compare
+State lives in SQLite (WAL mode, `schema.sql` applied at startup). Every message
+carries an explicit stage enum, so a failed run can be resumed without
+reprocessing or losing mail.
 
-|   |select 1 row &nbsp;`get()`&nbsp;|select 100 rows &nbsp;&nbsp;`all()`&nbsp;&nbsp;|select 100 rows `iterate()` 1-by-1|insert 1 row `run()`|insert 100 rows in a transaction|
-|---|---|---|---|---|---|
-|better-sqlite3|1x|1x|1x|1x|1x|
-|[sqlite](https://www.npmjs.com/package/sqlite) and [sqlite3](https://www.npmjs.com/package/sqlite3)|11.7x slower|2.9x slower|24.4x slower|2.8x slower|15.6x slower|
+## Engineering decisions
 
-> You can verify these results by [running the benchmark yourself](./docs/benchmark.md).
+| Decision | Why |
+|---|---|
+| Client auto-forwarding, not Gmail OAuth | Restricted scopes require Google verification — weeks of process for a product with no paying users. Revisit once revenue exists. |
+| Cheap classification-class model (`gpt-5-nano`) over a flagship | Classification is not a reasoning task. ~$0.07 per 1000 emails; unit economics decide whether the product can exist. |
+| Explicit model, not an auto-router | Predictable cost and predictable behaviour over time. |
+| Rule prefilter before any LLM call | The cheapest call is the one never made. |
+| Full-address comparison for public-provider clients | Clients on gmail.com or outlook.com cannot be identified by domain. Designed as a separate module rather than patched into the existing check. |
+| `better-sqlite3` pinned at ^12 | v11 ships no prebuilt binary for Node 24; the lockfile pins the whole tree. |
 
-## Installation
+## Verification
+
+Every module has written acceptance gates in [GATES.md](GATES.md) that must pass
+before it counts as done. Gates requiring a live mailbox are run locally; the
+rest run from fixtures.
+
+Tests use the built-in `node:test` runner — no framework, no mocking library.
+The 18 fixtures in `test/fixtures/` are real forwarded messages from Gmail,
+Outlook and Apple Mail, plus three-deep forward chains and self-forwards.
 
 ```bash
-npm install better-sqlite3
-```
-
-> Requires a [currently supported Node.js](https://nodejs.org/en/about/previous-releases) version. Prebuilt binaries are available for [LTS versions](https://nodejs.org/en/about/previous-releases). If you have trouble installing, check the [troubleshooting guide](./docs/troubleshooting.md).
-
-## Usage
-
-```js
-const db = require('better-sqlite3')('foobar.db', options);
-
-const row = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
-console.log(row.firstName, row.lastName, row.email);
-```
-
-Though not required, [it is generally important to set the WAL pragma for performance reasons](https://github.com/WiseLibs/better-sqlite3/blob/master/docs/performance.md).
-
-```js
-db.pragma('journal_mode = WAL');
-```
-
-##### In ES6 module notation:
-
-```js
-import Database from 'better-sqlite3';
-const db = new Database('foobar.db', options);
-db.pragma('journal_mode = WAL');
-```
-
-## Why should I use this instead of [node-sqlite3](https://github.com/mapbox/node-sqlite3)?
-
-- `node-sqlite3` uses asynchronous APIs for tasks that are either CPU-bound or serialized. That's not only bad design, but it wastes tons of resources. It also causes [mutex thrashing](https://en.wikipedia.org/wiki/Resource_contention) which has devastating effects on performance.
-- `node-sqlite3` exposes low-level (C language) memory management functions. `better-sqlite3` does it the JavaScript way, allowing the garbage collector to worry about memory management.
-- `better-sqlite3` is simpler to use, and it provides nice utilities for some operations that are very difficult or impossible in `node-sqlite3`.
-- `better-sqlite3` is much faster than `node-sqlite3` in most cases, and just as fast in all other cases.
-
-#### When is this library not appropriate?
-
-In most cases, if you're attempting something that cannot be reasonably accomplished with `better-sqlite3`, it probably cannot be reasonably accomplished with SQLite in general. For example, if you're executing queries that take one second to complete, and you expect to have many concurrent users executing those queries, no amount of asynchronicity will save you from SQLite's serialized nature. Fortunately, SQLite is very *very* fast. With proper indexing, we've been able to achieve upward of 2000 queries per second with 5-way-joins in a 60 GB database, where each query was handling 5–50 kilobytes of real data.
-
-If you have a performance problem, the most likely causes are inefficient queries, improper indexing, or a lack of [WAL mode](./docs/performance.md)—not `better-sqlite3` itself. However, there are some cases where `better-sqlite3` could be inappropriate:
-
-- If you expect a high volume of concurrent reads each returning many megabytes of data (i.e., videos)
-- If you expect a high volume of concurrent writes (i.e., a social media site)
-- If your database's size is near the terabyte range
-
-For these situations, you should probably use a full-fledged RDBMS such as [PostgreSQL](https://www.postgresql.org/).
-
-## Upgrading
-
-Upgrading your `better-sqlite3` dependency can potentially introduce breaking changes, either in the `better-sqlite3` API (if you upgrade to a new [major version](https://semver.org/)), or between your existing database(s) and the underlying version of SQLite. Before upgrading, review:
-
-* [`better-sqlite3` release notes](https://github.com/WiseLibs/better-sqlite3/releases)
-* [SQLite release history](https://www.sqlite.org/changes.html)
-
-# Documentation
-
-- [API documentation](./docs/api.md)
-- [Performance](./docs/performance.md) (also see [benchmark results](./docs/benchmark.md))
-- [64-bit integer support](./docs/integer.md)
-- [Worker thread support](./docs/threads.md)
-- [Unsafe mode (advanced)](./docs/unsafe.md)
-- [SQLite compilation (advanced)](./docs/compilation.md)
-- [Contribution rules](./docs/contribution.md)
-- [Code of conduct](./docs/conduct.md)
-
-# License
-
-[MIT](./LICENSE)
+npm install
+npm test
