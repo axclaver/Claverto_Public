@@ -1,0 +1,16 @@
+{
+  "name": "claverto",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/test-*.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "dotenv": "^16.4.0",
+    "imapflow": "^1.0.0",
+    "mailparser": "^3.7.0"
+  }
+}
