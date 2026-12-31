@@ -1,0 +1,17 @@
+From: Jane Acme <jane@acme.com>
+To: acme@claverto.com
+Delivered-To: acme@claverto.com
+Subject: Fwd: Quick note
+Date: Mon, 19 Oct 2026 09:30:00 +0200
+Message-ID: <m2-g4-20261019@claverto.local>
+Content-Type: text/plain; charset=utf-8
+
+FYI
+
+---------- Forwarded message ---------
+From: Short Sender <short@someone.example>
+Date: Mon, 19 Oct 2026 09:25:00 +0200
+Subject: Quick note
+To: jane@acme.com
+
+Thanks, got it. Bye!

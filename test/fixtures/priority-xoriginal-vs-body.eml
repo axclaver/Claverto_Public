@@ -1,0 +1,21 @@
+From: Jane Acme <jane@acme.com>
+To: acme@claverto.com
+Delivered-To: acme@claverto.com
+Reply-To: jane@acme.com
+X-Original-From: Oskar Original <oskar@original-wins.example>
+Subject: Fwd: Priority check 2
+Date: Thu, 15 Oct 2026 11:00:00 +0000
+Message-ID: <m15-g10-20261015@claverto.local>
+Content-Type: text/plain; charset=utf-8
+
+Another one.
+
+---------- Forwarded message ---------
+From: Bea Body <bea@body-loses.example>
+Date: Thu, 15 Oct 2026 10:30:00 +0000
+Subject: Priority check 2
+To: jane@acme.com
+
+Hi Jane,
+Please confirm which address you store.
+Bea

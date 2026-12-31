@@ -1,0 +1,21 @@
+From: Jane Acme <jane@acme.com>
+To: acme@claverto.com
+Delivered-To: acme@claverto.com
+List-Unsubscribe: <mailto:unsub@newsletter.example>
+Subject: Fwd: Weekly newsletter
+Date: Mon, 19 Oct 2026 09:20:00 +0200
+Message-ID: <m2-g3-20261019@claverto.local>
+Content-Type: text/plain; charset=utf-8
+
+FYI
+
+---------- Forwarded message ---------
+From: Newsletter <editor@newsletter.example>
+Date: Mon, 19 Oct 2026 09:00:00 +0200
+Subject: Weekly newsletter
+To: jane@acme.com
+
+Here is this week's newsletter roundup.
+We covered the new pricing model for next year.
+Have you seen our latest feature announcement?
+Read the full issue on our blog.

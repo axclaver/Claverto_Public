@@ -1,0 +1,20 @@
+From: Jane Acme <jane@acme.com>
+To: acme@claverto.com
+Delivered-To: acme@claverto.com
+X-Forwarded-For: Hana Header <hana@header-wins.example>
+Subject: Fwd: Priority check
+Date: Thu, 15 Oct 2026 10:00:00 +0000
+Message-ID: <m15-g9-20261015@claverto.local>
+Content-Type: text/plain; charset=utf-8
+
+Forwarding this one.
+
+---------- Forwarded message ---------
+From: Bodo Body <bodo@body-loses.example>
+Date: Thu, 15 Oct 2026 09:30:00 +0000
+Subject: Priority check
+To: jane@acme.com
+
+Hello Jane,
+Which sender do you record for me?
+Bodo

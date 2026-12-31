@@ -1,0 +1,31 @@
+From: Jane Acme <jane@acme.com>
+To: acme@claverto.com
+Delivered-To: acme@claverto.com
+Subject: Fwd: Fwd: Fwd: Original ask
+Date: Fri, 9 Oct 2026 08:00:00 +0000
+Message-ID: <m15-g4-20261009@claverto.local>
+Content-Type: text/plain; charset=utf-8
+
+See below.
+
+---------- Forwarded message ---------
+From: Bob Middle <bob@middle.org>
+Date: Thu, 8 Oct 2026 10:00:00 +0000
+Subject: Fwd: Fwd: Original ask
+To: jane@acme.com
+
+---------- Forwarded message ---------
+From: Carol Relay <carol@relay.net>
+Date: Wed, 7 Oct 2026 09:00:00 +0000
+Subject: Fwd: Original ask
+To: bob@middle.org
+
+---------- Forwarded message ---------
+From: Dave Origin <dave@origin.com>
+Date: Fri, 9 Oct 2026 08:00:00 +0000
+Subject: Original ask
+To: carol@relay.net
+
+
+Hello, I am the original sender and I need pricing for your product.
+Dave
