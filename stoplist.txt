@@ -1,4 +1,12 @@
-jane@acme.com
+# Claverto stoplist — one sender domain per line, '#' starts a comment.
+# Mail whose real_from_domain is listed here is dropped by the pre-filter (filter_reason=stoplist_domain).
+mailchimp.com
+sendgrid.net
+hubspot.com
+salesforce.com
+linkedin.com
+facebookmail.com
+notifications.google.com
 calendly.com
 stripe.com
 intuit.com
